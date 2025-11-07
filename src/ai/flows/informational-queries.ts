@@ -49,9 +49,18 @@ const getMachDatumInfoFlow = ai.defineFlow(
     outputSchema: GetMachDatumInfoOutputSchema,
   },
   async input => {
-    const mainContent = await getWebsiteContent('https://www.machdatum.com/');
-    const thingsightContent = await getWebsiteContent('https://www.machdatum.com/thingsight');
-    const websiteContent = `${mainContent}\n\n${thingsightContent}`;
+    const urls = [
+      'https://www.machdatum.com/',
+      'https://www.machdatum.com/thingsight',
+      'https://www.machdatum.com/cmms',
+      'https://www.machdatum.com/asset-management',
+      'https://www.machdatum.com/work-order-management',
+      'https://www.machdatum.com/spare-part-management',
+    ];
+
+    const contentPromises = urls.map(url => getWebsiteContent(url));
+    const allContent = await Promise.all(contentPromises);
+    const websiteContent = allContent.join('\n\n');
     
     const {output} = await prompt({
       ...input,
