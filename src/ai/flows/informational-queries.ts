@@ -27,31 +27,13 @@ export async function getMachDatumInfo(input: GetMachDatumInfoInput): Promise<Ge
   return getMachDatumInfoFlow(input);
 }
 
-const getAllWebsiteContentTool = ai.defineTool(
-  {
-    name: 'getAllWebsiteContent',
-    description:
-      'Retrieves the content of all pages from the machdatum.com sitemap. Use this tool to answer questions that require information from multiple pages or specific pages other than the homepage.',
-    inputSchema: z.object({}),
-    outputSchema: z.string(),
-  },
-  async () => {
-    const urls = await getSitemapUrls('https://www.machdatum.com/sitemap.xml');
-    const contentPromises = urls.map(url => getWebsiteContent(url));
-    const allContent = await Promise.all(contentPromises);
-    // We'll join the content with a separator. This helps the LLM distinguish between pages.
-    return allContent.join('\n\n--- PAGE BREAK ---\n\n');
-  }
-);
-
 const prompt = ai.definePrompt({
   name: 'machDatumInfoPrompt',
-  input: {schema: z.object({ query: z.string(), websiteContent: z.string().optional() })},
+  input: {schema: z.object({ query: z.string(), websiteContent: z.string() })},
   output: {schema: GetMachDatumInfoOutputSchema},
-  tools: [getAllWebsiteContentTool],
   prompt: `You are a chatbot named MachMate, designed to provide information about MachDatum Pvt. Ltd. from the content of their website.
   Here is the information from the website:
-  {{websiteContent}}
+  {{{websiteContent}}}
 
   Respond to the following user query based on the information provided:
   {{query}}
@@ -68,7 +50,11 @@ const getMachDatumInfoFlow = ai.defineFlow(
     outputSchema: GetMachDatumInfoOutputSchema,
   },
   async input => {
-    const websiteContent = await getWebsiteContent('https://www.machdatum.com/');
+    const urls = await getSitemapUrls('https://www.machdatum.com/sitemap.xml');
+    const contentPromises = urls.map(url => getWebsiteContent(url));
+    const allContent = await Promise.all(contentPromises);
+    const websiteContent = allContent.join('\n\n--- PAGE BREAK ---\n\n');
+    
     const {output} = await prompt({
       ...input,
       websiteContent,
