@@ -11,7 +11,6 @@
 import {ai} from '@/ai/genkit';
 import {z} from 'genkit';
 import {getWebsiteContent} from '@/services/website-service';
-import {getSitemapUrls} from '@/services/sitemap-service';
 
 const GetMachDatumInfoInputSchema = z.object({
   query: z.string().describe('The user query about MachDatum.'),
@@ -50,10 +49,7 @@ const getMachDatumInfoFlow = ai.defineFlow(
     outputSchema: GetMachDatumInfoOutputSchema,
   },
   async input => {
-    const urls = await getSitemapUrls('https://www.machdatum.com/sitemap.xml');
-    const contentPromises = urls.map(url => getWebsiteContent(url));
-    const allContent = await Promise.all(contentPromises);
-    const websiteContent = allContent.join('\n\n--- PAGE BREAK ---\n\n');
+    const websiteContent = await getWebsiteContent('https://www.machdatum.com/');
     
     const {output} = await prompt({
       ...input,

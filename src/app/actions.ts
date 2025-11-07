@@ -4,6 +4,7 @@ import { getCompanyInsights } from '@/ai/flows/company-insights';
 import { getContactDetails } from '@/ai/flows/contact-details';
 import { getMachDatumInfo } from '@/ai/flows/informational-queries';
 import { getWebsiteContent } from '@/services/website-service';
+import { getSitemapUrls } from '@/services/sitemap-service';
 
 const MACHDATUM_URL = 'https://www.machdatum.com/';
 
@@ -54,5 +55,15 @@ export async function getContactDetailsResponse() {
   } catch (error) {
     console.error(error);
     return 'Sorry, I encountered an error while fetching contact details.';
+  }
+}
+
+export async function getWebsiteSitemap() {
+  try {
+    const urls = await getSitemapUrls('https://www.machdatum.com/sitemap.xml');
+    return urls;
+  } catch (error) {
+    console.error('Error getting sitemap:', error);
+    return [];
   }
 }
