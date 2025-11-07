@@ -51,9 +51,6 @@ const getMachDatumInfoFlow = ai.defineFlow(
   async input => {
     const urls = [
       'https://www.machdatum.com/',
-      'https://www.machdatum.com/book-a-demo',
-      'https://www.machdatum.com/thingsight',
-      'https://www.machdatum.com/cmms',
     ];
 
     const contentPromises = urls.map(url => getWebsiteContent(url));
