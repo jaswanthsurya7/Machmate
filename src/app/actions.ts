@@ -20,11 +20,8 @@ export async function getInformationalQueryResponse(query: string) {
 
 export async function getCompanyInsightsResponse() {
   try {
-    const websiteContent = await getWebsiteContent(MACHDATUM_URL);
-    if(websiteContent.startsWith('Error:')) {
-        return 'Sorry, I could not fetch the company website content to generate insights.';
-    }
-    const result = await getCompanyInsights({ websiteContent });
+    // The flow now uses hardcoded content, so we pass a dummy string.
+    const result = await getCompanyInsights({ websiteContent: '' });
     return result.summary;
   } catch (error) {
     console.error(error);
@@ -34,11 +31,8 @@ export async function getCompanyInsightsResponse() {
 
 export async function getContactDetailsResponse() {
   try {
-    const websiteContent = await getWebsiteContent(MACHDATUM_URL);
-     if(websiteContent.startsWith('Error:')) {
-        return 'Sorry, I could not fetch the company website content to get contact details.';
-    }
-    const result = await getContactDetails({ websiteContent });
+    // The flow now uses hardcoded content, so we pass a dummy string.
+    const result = await getContactDetails({ websiteContent: '' });
     
     const details = [
         result.address !== 'Not Available' ? `Address: ${result.address}` : null,

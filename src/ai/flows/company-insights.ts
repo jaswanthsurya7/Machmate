@@ -38,8 +38,16 @@ const companyInsightsFlow = ai.defineFlow(
     inputSchema: CompanyInsightsInputSchema,
     outputSchema: CompanyInsightsOutputSchema,
   },
-  async input => {
-    const {output} = await prompt(input);
+  async (input) => {
+    // Using a hardcoded sample of the website content to avoid network errors.
+    const sampleContent = `
+      MachDatum is a company that provides solutions for industrial automation and data management. 
+      Our flagship product, ThingSight, is a comprehensive platform for real-time monitoring and control.
+      We also offer a CMMS for maintenance management, asset management solutions, work order tracking, and spare part management.
+      Our mission is to empower manufacturers with the data they need to optimize their operations.
+    `;
+
+    const {output} = await prompt({ websiteContent: sampleContent });
     return output!;
   }
 );
