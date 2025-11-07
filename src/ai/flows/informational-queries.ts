@@ -49,7 +49,9 @@ const getMachDatumInfoFlow = ai.defineFlow(
     outputSchema: GetMachDatumInfoOutputSchema,
   },
   async input => {
-    const websiteContent = await getWebsiteContent('https://www.machdatum.com/');
+    const mainContent = await getWebsiteContent('https://www.machdatum.com/');
+    const thingsightContent = await getWebsiteContent('https://www.machdatum.com/thingsight');
+    const websiteContent = `${mainContent}\n\n${thingsightContent}`;
     
     const {output} = await prompt({
       ...input,
